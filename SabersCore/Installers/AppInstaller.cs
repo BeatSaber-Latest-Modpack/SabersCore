@@ -1,4 +1,4 @@
-﻿using SabersCore.Services;
+using SabersCore.Services;
 using Zenject;
 
 namespace SabersCore.Installers;
@@ -22,6 +22,9 @@ internal class AppInstaller : Installer
         Container.Bind<SaberMetadataCacheMigrationManager>().AsSingle();
         Container.Bind<SaberMetadataConverter>().AsSingle();
         Container.Bind<Saber2Loader>().AsSingle();
+        Container.Bind<LegacySaberLoader>().AsSingle();
         Container.Bind<SpriteCache>().AsSingle();
+        Container.BindInterfacesTo<LegacyPassRenderer>().AsSingle();
+        Container.BindInterfacesTo<Testing.SaberRenderTest>().AsSingle();
     }
 }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Threading;
@@ -14,12 +14,14 @@ internal class CustomSabersLoader : ISabersLoader
 {
     private readonly IPrefabCache prefabCache;
     private readonly Saber2Loader saber2Loader;
+    private readonly LegacySaberLoader legacySaberLoader;
 
     public CustomSabersLoader(
-        IPrefabCache prefabCache, Saber2Loader saber2Loader)
+        IPrefabCache prefabCache, Saber2Loader saber2Loader, LegacySaberLoader legacySaberLoader)
     {
         this.prefabCache = prefabCache;
         this.saber2Loader = saber2Loader;
+        this.legacySaberLoader = legacySaberLoader;
     }
 
     private readonly Dictionary<SaberFileInfo, Task<ISaberData>> runningTasks = [];
@@ -69,6 +71,7 @@ internal class CustomSabersLoader : ISabersLoader
     private async Task<ISaberData> LoadSaberDataAsync(SaberFileInfo saberFile) => saberFile.FileInfo.Extension switch
     {
         ".saber2" => await saber2Loader.LoadSaber2Async(saberFile),
+        ".saber" => await legacySaberLoader.LoadCustomSaberAsync(saberFile),
         _ => new NoSaberData(saberFile, SaberLoaderError.InvalidFileType)
     };
 }

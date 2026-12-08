@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -7,7 +7,7 @@ namespace SabersCore.Utilities.Common;
 internal static class DirectoryInfoExtensions
 {
     private static string[] SaberFileTypes => [
-        // "saber",
+        "saber", // legacy format, restored for Beat Saber 1.46 (see Services\LegacySaberLoader.cs)
         // "whacker"
         "saber2"
     ];

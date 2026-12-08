@@ -8,7 +8,9 @@ namespace SabersCore.Components;
 public class CustomSaberTrail : SaberTrail
 {
     private readonly SaberMovementData customTrailMovementData = new();
-    private readonly MaterialPropertyBlock materialPropertyBlock = new();
+    // Unity 6 (Beat Saber 1.46) forbids creating a MaterialPropertyBlock in a MonoBehaviour field initializer
+    private MaterialPropertyBlock? materialPropertyBlock;
+    private MaterialPropertyBlock MaterialPropertyBlock => materialPropertyBlock ??= new();
 
     private TimeHelper timeHelper = null!;
     private Transform trailTop = null!;
@@ -54,8 +56,8 @@ public class CustomSaberTrail : SaberTrail
     private void SetColor(TrailColorInfo trailColorInfo)
     {
         if (trailColorInfo.ApplyToVertexColor) _color = trailColorInfo.Color;
-        materialPropertyBlock.SetColor(trailColorInfo.PropertyName, trailColorInfo.Color);
-        _trailRenderer._meshRenderer.SetPropertyBlock(materialPropertyBlock, trailColorInfo.MaterialIndex);
+        MaterialPropertyBlock.SetColor(trailColorInfo.PropertyName, trailColorInfo.Color);
+        _trailRenderer._meshRenderer.SetPropertyBlock(MaterialPropertyBlock, trailColorInfo.MaterialIndex);
     }
     
     private new void Start()

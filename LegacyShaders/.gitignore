@@ -1,0 +1,19 @@
+# Unity-generated folders
+/Library/
+/Temp/
+/Obj/
+/Build/
+/Builds/
+/Logs/
+/UserSettings/
+/MemoryCaptures/
+
+# IDE files Unity regenerates
+*.csproj
+*.sln
+.vsconfig
+.vs/
+
+# The root (Visual Studio) .gitignore ignores NuGet's packages/ folders; Unity's Packages/ holds the URP dependency
+!/Packages/manifest.json
+!/Packages/packages-lock.json

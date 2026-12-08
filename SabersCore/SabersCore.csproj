@@ -31,9 +31,20 @@
         <Content Include="SabersCore.csproj.user" Condition="Exists('SabersCore.csproj.user')"/>
     </ItemGroup>
 
+    <!-- Legacy .saber support: stub components from the original CustomSaber assembly, installed as Libs\CustomSaber.dll.
+         Aliased because its SaberDescriptor lives in the global namespace and would shadow AssetComponents' one. -->
+    <ItemGroup>
+        <ProjectReference Include="..\CustomSaber\CustomSaber.csproj">
+            <Aliases>LegacyCustomSaber</Aliases>
+            <Private>false</Private>
+        </ProjectReference>
+    </ItemGroup>
+
     <ItemGroup>
         <EmbeddedResource Include="Resources\defaultsabers-image.jpg" />
         <EmbeddedResource Include="Resources\null-image.png" />
+        <!-- Built from ..\LegacyShaders (see its README) -->
+        <EmbeddedResource Include="Resources\legacy-shaders.bundle" />
     </ItemGroup>
 
     <ItemGroup>
@@ -132,6 +143,22 @@
         <Reference Include="UnityEngine.UI">
             <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.UI.dll</HintPath>
             <Private>false</Private>
+        </Reference>
+        <Reference Include="Unity.RenderPipelines.Core.Runtime">
+            <Private>false</Private>
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Unity.RenderPipelines.Core.Runtime.dll</HintPath>
+        </Reference>
+        <Reference Include="Unity.RenderPipelines.Universal.Runtime">
+            <Private>false</Private>
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\Unity.RenderPipelines.Universal.Runtime.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.AnimationModule">
+            <Private>false</Private>
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.AnimationModule.dll</HintPath>
+        </Reference>
+        <Reference Include="UnityEngine.PhysicsModule">
+            <Private>false</Private>
+            <HintPath>$(BeatSaberDir)\Beat Saber_Data\Managed\UnityEngine.PhysicsModule.dll</HintPath>
         </Reference>
         <Reference Include="Zenject">
             <Private>false</Private>
