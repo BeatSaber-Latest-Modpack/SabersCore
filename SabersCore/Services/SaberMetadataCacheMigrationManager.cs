@@ -62,7 +62,7 @@ internal class SaberMetadataCacheMigrationManager
     
         var versionString = metadataStream.DeserializeStream<CacheFileModel>()?.Version;
         
-        return versionString is null ? new(0, 0, 0) : new Version(versionString);
+        return versionString is null ? new(0, 0, 0) : new Version(versionString.Split('+')[0]);
     }
 
     private void DeleteCacheMigration()
