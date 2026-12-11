@@ -21,7 +21,7 @@ public static class BuildShaderBundle
             new AssetBundleBuild
             {
                 assetBundleName = BundleName,
-                assetNames = new[] { "Assets/Shaders/LegacyDistortion.shader", "Assets/Shaders/LegacyLit.shader" }
+                assetNames = new[] { "Assets/Shaders/LegacyDistortion.shader", "Assets/Shaders/LegacyLit.shader", "Assets/Shaders/Uber/bs_Uber.shader" }
             }
         };
         var manifest = BuildPipeline.BuildAssetBundles(output, builds, BuildAssetBundleOptions.ChunkBasedCompression, BuildTarget.StandaloneWindows64);

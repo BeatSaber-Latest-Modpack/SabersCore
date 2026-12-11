@@ -24,6 +24,11 @@ internal static class LegacyShaderReplacement
     private const string DistortionShaderName = "SabersCore/LegacyDistortion";
     private const string LitShaderName = "SabersCore/LegacyLit";
 
+    // A Unity 6/URP port of the real BeatSaber/Uber (LegacyShaders/Assets/Shaders/Uber), used as is with the material's own
+    // properties and keywords. LitFromUber only runs if it can't be loaded
+    private const string UberShaderName = "BeatSaber/Uber";
+    private const string UberGrabPassKeyword = "_GRABPASS_ON";
+
     // The Opaque Texture is copied after the opaque queues; anything sampling it has to draw later
     private const int FirstQueueAfterOpaqueTexture = (int)RenderQueue.GeometryLast + 1;
 
@@ -56,6 +61,14 @@ internal static class LegacyShaderReplacement
     public static Material? TryCreateReplacement(Material original, Texture? fallbackNoise, out bool needsOpaqueTexture, out string kind)
     {
         needsOpaqueTexture = false;
+
+        if (original.shader.name == UberShaderName && TryCreateUber(original, out needsOpaqueTexture) is { } uber)
+        {
+            kind = needsOpaqueTexture ? "Uber port, refraction" : "Uber port";
+            uber.name = $"{original.name} (URP {kind})";
+            return uber;
+        }
+
         kind = "distortion";
         var replacement = original.shader.name switch
         {
@@ -579,6 +592,24 @@ internal static class LegacyShaderReplacement
 
     #endregion
 
+    private static Material? TryCreateUber(Material original, out bool needsOpaqueTexture)
+    {
+        needsOpaqueTexture = false;
+        LoadShaders();
+        if (!shaders.TryGetValue(UberShaderName, out var shader) || shader == null) return null;
+
+        // keywords the new shader doesn't declare are dropped and the queue resets when the shader changes
+        var keywords = original.shaderKeywords;
+        var uber = new Material(original) { shader = shader, shaderKeywords = keywords, renderQueue = original.renderQueue };
+
+        if (uber.IsKeywordEnabled(UberGrabPassKeyword))
+        {
+            needsOpaqueTexture = true;
+            uber.renderQueue = Math.Max(uber.renderQueue, FirstQueueAfterOpaqueTexture);
+        }
+        return uber;
+    }
+
     private static Material? NewMaterial(string shaderName)
     {
         LoadShaders();
@@ -602,7 +633,7 @@ internal static class LegacyShaderReplacement
             // The bundle stays loaded for the session: materials keep referencing its shaders
             var bundle = AssetBundle.LoadFromMemory(bytes);
             var loaded = bundle != null ? bundle.LoadAllAssets<Shader>() : [];
-            foreach (var name in new[] { DistortionShaderName, LitShaderName })
+            foreach (var name in new[] { DistortionShaderName, LitShaderName, UberShaderName })
             {
                 var shader = loaded.FirstOrDefault(s => s.name == name);
                 shaders[name] = shader;
