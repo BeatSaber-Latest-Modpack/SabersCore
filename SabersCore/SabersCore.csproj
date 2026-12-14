@@ -32,6 +32,13 @@
     </ItemGroup>
 
     <ItemGroup>
+        <ProjectReference Include="..\CustomSaber\CustomSaber.csproj">
+            <Aliases>LegacyCustomSaber</Aliases>
+            <Private>false</Private>
+        </ProjectReference>
+    </ItemGroup>
+
+    <ItemGroup>
         <EmbeddedResource Include="Resources\defaultsabers-image.jpg" />
         <EmbeddedResource Include="Resources\null-image.png" />
     </ItemGroup>
