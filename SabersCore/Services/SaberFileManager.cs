@@ -38,7 +38,7 @@ internal class SaberFileManager : ISaberFileManager
         var saberFileBag = new ConcurrentBag<SaberFileInfo>();
         var parallelOptions = new ParallelOptions
         {
-            MaxDegreeOfParallelism = Environment.ProcessorCount / 2 - 1,
+            MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2 - 1),
             CancellationToken = token
         };
         
