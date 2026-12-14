@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
+using AssetBundleLoadingTools.Utilities;
 using SabersCore.Models;
 
 namespace SabersCore.Services;
@@ -70,11 +71,16 @@ internal class CustomSabersLoader : ISabersLoader
         }
     }
 
-    private async Task<ISaberData> LoadSaberDataAsync(SaberFileInfo saberFile) => saberFile.FileInfo.Extension switch
+    private async Task<ISaberData> LoadSaberDataAsync(SaberFileInfo saberFile)
     {
-        ".saber2" => await saber2Loader.LoadSaber2Async(saberFile),
-        ".saber" => await legacySaberLoader.LoadCustomSaberAsync(saberFile),
-        ".whacker" => await whackerLoader.LoadWhackerAsync(saberFile),
-        _ => new NoSaberData(saberFile, SaberLoaderError.InvalidFileType)
-    };
+        using var load = await AssetCleanup.BeginLoadAsync();
+
+        return saberFile.FileInfo.Extension switch
+        {
+            ".saber2" => await saber2Loader.LoadSaber2Async(saberFile),
+            ".saber" => await legacySaberLoader.LoadCustomSaberAsync(saberFile),
+            ".whacker" => await whackerLoader.LoadWhackerAsync(saberFile),
+            _ => new NoSaberData(saberFile, SaberLoaderError.InvalidFileType)
+        };
+    }
 }

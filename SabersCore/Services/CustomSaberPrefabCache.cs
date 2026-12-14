@@ -1,33 +1,49 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using AssetBundleLoadingTools.Utilities;
 using SabersCore.Models;
 
 namespace SabersCore.Services;
 
+/// <summary>
+/// Keeps the sabers that were used last, so the same ones don't have to be loaded for every level
+/// </summary>
 internal class CustomSaberPrefabCache : IDisposable, IPrefabCache
 {
-    private readonly Dictionary<string, CustomSaberData> cache = [];
+    private const int MaxPrefabs = 4;
 
-    public bool AddPrefab(ISaberData saberData) =>
-        saberData is CustomSaberData x && cache.TryAdd(x.Metadata.SaberFile.Hash, x);
+    private readonly List<CustomSaberData> cache = [];
+
+    public bool AddPrefab(ISaberData saberData)
+    {
+        if (saberData is not CustomSaberData customSaberData || Find(customSaberData.Metadata.SaberFile.Hash) != null) return false;
+
+        cache.Add(customSaberData);
+        if (cache.Count > MaxPrefabs) Unload(cache[0]);
+        return true;
+    }
 
     public bool TryGetPrefab(string saberHash, [NotNullWhen(true)] out ISaberData? saberData)
     {
-        if (cache.TryGetValue(saberHash, out var cached))
+        var cached = Find(saberHash);
+        if (cached == null)
         {
-            saberData = cached;
-            return true;
+            saberData = null;
+            return false;
         }
-        saberData = null;
-        return false;
+
+        cache.Remove(cached);
+        cache.Add(cached);
+        saberData = cached;
+        return true;
     }
 
     public void UnloadPrefab(string saberHash)
     {
-        if (!cache.TryGetValue(saberHash, out var saberData)) return;
-        saberData.Dispose();
-        cache.Remove(saberHash);
+        var saberData = Find(saberHash);
+        if (saberData != null) Unload(saberData);
     }
 
     public void Dispose()
@@ -37,8 +53,15 @@ internal class CustomSaberPrefabCache : IDisposable, IPrefabCache
     
     public void Clear()
     {
-        if (cache.Count == 0) return;
-        foreach (var customSaberData in cache.Values) customSaberData.Dispose();
-        cache.Clear();
+        while (cache.Count > 0) Unload(cache[0]);
+    }
+
+    private CustomSaberData? Find(string saberHash) => cache.FirstOrDefault(saberData => saberData.Metadata.SaberFile.Hash == saberHash);
+
+    private void Unload(CustomSaberData saberData)
+    {
+        cache.Remove(saberData);
+        saberData.Dispose();
+        AssetCleanup.Schedule();
     }
 }
