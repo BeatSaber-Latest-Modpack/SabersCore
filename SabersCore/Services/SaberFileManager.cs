@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
@@ -31,6 +32,9 @@ internal class SaberFileManager : ISaberFileManager
     private SaberFileInfo[] GetDistinctSaberFiles(CancellationToken token, IProgress<int> progress)
     {
         progress.Report(0);
+
+        var stopwatch = Stopwatch.StartNew();
+        var hashCache = new FileHashCache(Path.Combine(directoryManager.UserData.FullName, "hashes"));
         
         var fileInfos = directoryManager.CustomSabers.EnumerateSaberFiles(SearchOption.AllDirectories).ToList();
         int i = 0;
@@ -44,7 +48,7 @@ internal class SaberFileManager : ISaberFileManager
         
         Parallel.ForEach(fileInfos, parallelOptions, file =>
         {
-            if (TryCreateSaberFile(file, out var saberFileInfo)) saberFileBag.Add(saberFileInfo);
+            if (TryCreateSaberFile(file, hashCache, out var saberFileInfo)) saberFileBag.Add(saberFileInfo);
             
             int newPercent = (i + 1) * 100 / fileInfos.Count;
             if (newPercent != lastPercent)
@@ -55,16 +59,19 @@ internal class SaberFileManager : ISaberFileManager
             i++;
         });
 
+        hashCache.Save();
+        Plugin.Log.Debug($"Checked {fileInfos.Count} saber files in {stopwatch.ElapsedMilliseconds}ms");
+
         loadedFiles = saberFileBag.Distinct(new SaberFileInfoHashComparer()).ToArray();
         return loadedFiles;
     }
 
-    private static bool TryCreateSaberFile(FileInfo file, [NotNullWhen(true)] out SaberFileInfo? saberFileInfo)
+    private static bool TryCreateSaberFile(FileInfo file, FileHashCache hashCache, [NotNullWhen(true)] out SaberFileInfo? saberFileInfo)
     {
         saberFileInfo = null;
         try
         {
-            var saberHash = SaberHashing.GetSaberHash(file);
+            var saberHash = hashCache.GetHash(file);
             if (string.IsNullOrEmpty(saberHash)) return false; 
             saberFileInfo = new(file, saberHash, DateTime.UtcNow);
             return true;
