@@ -2,6 +2,7 @@
 using AssetComponents.Components;
 using AssetComponents.Components.Sabers;
 using AssetComponents.Models;
+using SabersCore.Utilities.Common;
 using SabersCore.Utilities.Extensions;
 using UnityEngine;
 
@@ -15,6 +16,8 @@ internal class CustomSaber : ISaber
     private readonly MaterialColorer[] allColorers;
     private readonly MaterialColorer[] saberColors;
     private readonly MaterialColorer[] boostColors;
+
+    private bool particlesFollowScale;
 
     public GameObject GameObject { get; }
     public EventManager EventManager { get; }
@@ -62,11 +65,24 @@ internal class CustomSaber : ISaber
         GameObject.transform.rotation = parent.rotation;
     }
 
-    public void SetLength(float length) =>
+    public void SetLength(float length)
+    {
+        if (length != 1f) MakeParticlesFollowScale();
         GameObject.transform.localScale = GameObject.transform.localScale with { z = length };
+    }
 
-    public void SetWidth(float width) =>
+    public void SetWidth(float width)
+    {
+        if (width != 1f) MakeParticlesFollowScale();
         GameObject.transform.localScale = GameObject.transform.localScale with { x = width, y = width };
+    }
+
+    private void MakeParticlesFollowScale()
+    {
+        if (particlesFollowScale) return;
+        particlesFollowScale = true;
+        ParticleScaling.FollowScaleOf(GameObject);
+    }
 
     public void Destroy()
     {

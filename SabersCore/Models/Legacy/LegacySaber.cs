@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using AssetBundleLoadingTools.Utilities;
 using AssetComponents.Components.Sabers;
+using SabersCore.Utilities.Common;
 using SabersCore.Utilities.Extensions;
 using UnityEngine;
 
@@ -20,6 +21,8 @@ internal class LegacySaber : ISaber
 
     private readonly SaberType saberType;
     private readonly Material[] colorableMaterials;
+
+    private bool particlesFollowScale;
 
     public GameObject GameObject { get; }
     public EventManager? EventManager { get; }
@@ -54,11 +57,24 @@ internal class LegacySaber : ISaber
         GameObject.transform.rotation = parent.rotation;
     }
 
-    public void SetLength(float length) =>
+    public void SetLength(float length)
+    {
+        if (length != 1f) MakeParticlesFollowScale();
         GameObject.transform.localScale = GameObject.transform.localScale with { z = length };
+    }
 
-    public void SetWidth(float width) =>
+    public void SetWidth(float width)
+    {
+        if (width != 1f) MakeParticlesFollowScale();
         GameObject.transform.localScale = GameObject.transform.localScale with { x = width, y = width };
+    }
+
+    private void MakeParticlesFollowScale()
+    {
+        if (particlesFollowScale) return;
+        particlesFollowScale = true;
+        ParticleScaling.FollowScaleOf(GameObject);
+    }
 
     public void Destroy()
     {
