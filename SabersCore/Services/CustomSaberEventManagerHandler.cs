@@ -166,7 +166,7 @@ public class CustomSaberEventManagerHandler : ICustomSaberEventManagerHandler, I
     {
         if (numberOfInteractingArcs == 0)
         {
-            eventManager!.arcStoppedInteracting?.Invoke();
+            eventManager!.arcStartedInteracting?.Invoke();
         }
         numberOfInteractingArcs++;
     }
