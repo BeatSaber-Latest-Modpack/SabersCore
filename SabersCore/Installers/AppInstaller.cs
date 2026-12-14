@@ -25,5 +25,6 @@ internal class AppInstaller : Installer
         Container.Bind<LegacySaberLoader>().AsSingle();
         Container.Bind<WhackerLoader>().AsSingle();
         Container.Bind<SpriteCache>().AsSingle();
+        Container.BindInterfacesTo<Testing.SaberRenderTest>().AsSingle();
     }
 }
