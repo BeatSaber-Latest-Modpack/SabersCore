@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Threading.Tasks;
@@ -9,7 +8,6 @@ using SabersCore.Models;
 using SabersCore.Utilities.Common;
 using SabersCore.Utilities.Extensions;
 using UnityEngine;
-using Object = UnityEngine.Object;
 
 namespace SabersCore.Services;
 
@@ -85,7 +83,7 @@ internal class Saber2Loader
             saberPrefab.hideFlags |= HideFlags.DontUnloadUnusedAsset;
             saberPrefab.name += $" {saber2.ModelName}";
 
-            var icon = await GetDownscaledIcon(archive, saber2);
+            var icon = await archive.LoadDownscaledIcon(saber2.IconPath, saber2.ModelName);
             spriteCache.AddSprite(saberFile.Hash, icon);
 
             var saberName = RichTextString.Create(saber2.ModelName);
@@ -109,32 +107,5 @@ internal class Saber2Loader
             if (saberPrefab != null) saberPrefab.hideFlags &= ~HideFlags.DontUnloadUnusedAsset;
             if (bundle != null) bundle.Unload(false);
         }
-    }
-
-    private static async Task<Sprite?> GetDownscaledIcon(ZipArchive archive, Saber2Model saber2)
-    {
-        if (string.IsNullOrEmpty(saber2.IconPath)) return null;
-        
-        var iconEntry = archive.GetEntry(saber2.IconPath);
-        if (iconEntry is null) return null;
-
-        using var memoryStream = new MemoryStream();
-        await using var thumbStream = iconEntry.Open();
-        
-        await thumbStream.CopyToAsync(memoryStream);
-        
-        var icon = new Texture2D(2, 2).ToSprite(memoryStream.ToArray());
-        if (icon == null)
-        {
-            return null;
-        }
-        if (icon.texture == null)
-        {
-            Object.Destroy(icon);
-            return null;
-        }
-        var downscaledIcon = icon.texture.Downscale(128, 128).ToSprite(rename: saber2.ModelName);
-        Object.Destroy(icon);
-        return downscaledIcon;
     }
 }

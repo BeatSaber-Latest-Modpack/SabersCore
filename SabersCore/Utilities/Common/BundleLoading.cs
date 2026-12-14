@@ -13,6 +13,9 @@ internal static class BundleLoading
     public static async Task<AssetBundle?> LoadBundle(string path) =>
         await AssetBundleExtensions.LoadFromFileAsync(path);
 
+    public static async Task<AssetBundle?> LoadBundle(byte[] data) =>
+        await AssetBundleExtensions.LoadFromMemoryAsync(data);
+
     public static async Task<AssetBundle?> LoadBundle(Stream stream)
     {
         if (!stream.CanRead || !stream.CanSeek)

@@ -22,7 +22,7 @@ internal static class LegacyTrails
             trailBottomOffset: trail.PointStart.position - saberObject.transform.position,
             materials: [trail.TrailMaterial],
             lengthSeconds: TrailUtils.ConvertLegacyLength(trail.Length),
-            colorProviders: [new LegacyTrailColorProvider(trail)]))
+            colorProviders: [new LegacyTrailColorProvider(trail.TrailMaterial, trail.colorType, trail.TrailColor, trail.MultiplierColor)]))
         .ToArray<ITrailData>();
 
     public static IEnumerable<Material> GetMaterials(GameObject prefab) => prefab
@@ -48,12 +48,12 @@ internal class LegacyTrailColorProvider : ITrailColorProvider
     private readonly Color multiplier;
     private readonly string propertyName;
 
-    public LegacyTrailColorProvider(LegacyCustomTrail trail)
+    public LegacyTrailColorProvider(Material material, LegacyColorType colorType, Color customColor, Color multiplier)
     {
-        material = trail.TrailMaterial;
-        colorType = trail.colorType;
-        customColor = trail.TrailColor;
-        multiplier = trail.MultiplierColor;
+        this.material = material;
+        this.colorType = colorType;
+        this.customColor = customColor;
+        this.multiplier = multiplier;
         propertyName = LegacySaber.IsColorable(material) ? "_Color" : UnusedPropertyName;
     }
 

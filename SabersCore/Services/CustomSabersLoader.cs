@@ -15,13 +15,15 @@ internal class CustomSabersLoader : ISabersLoader
     private readonly IPrefabCache prefabCache;
     private readonly Saber2Loader saber2Loader;
     private readonly LegacySaberLoader legacySaberLoader;
+    private readonly WhackerLoader whackerLoader;
 
     public CustomSabersLoader(
-        IPrefabCache prefabCache, Saber2Loader saber2Loader, LegacySaberLoader legacySaberLoader)
+        IPrefabCache prefabCache, Saber2Loader saber2Loader, LegacySaberLoader legacySaberLoader, WhackerLoader whackerLoader)
     {
         this.prefabCache = prefabCache;
         this.saber2Loader = saber2Loader;
         this.legacySaberLoader = legacySaberLoader;
+        this.whackerLoader = whackerLoader;
     }
 
     private readonly Dictionary<SaberFileInfo, Task<ISaberData>> runningTasks = [];
@@ -72,6 +74,7 @@ internal class CustomSabersLoader : ISabersLoader
     {
         ".saber2" => await saber2Loader.LoadSaber2Async(saberFile),
         ".saber" => await legacySaberLoader.LoadCustomSaberAsync(saberFile),
+        ".whacker" => await whackerLoader.LoadWhackerAsync(saberFile),
         _ => new NoSaberData(saberFile, SaberLoaderError.InvalidFileType)
     };
 }

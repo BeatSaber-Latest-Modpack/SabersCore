@@ -23,6 +23,7 @@ internal class AppInstaller : Installer
         Container.Bind<SaberMetadataConverter>().AsSingle();
         Container.Bind<Saber2Loader>().AsSingle();
         Container.Bind<LegacySaberLoader>().AsSingle();
+        Container.Bind<WhackerLoader>().AsSingle();
         Container.Bind<SpriteCache>().AsSingle();
     }
 }

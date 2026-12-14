@@ -88,7 +88,7 @@ internal class LegacySaberLoader
             var metadata = new CustomSaberMetadata(saberFile, SaberLoaderError.None, descriptor, LegacyTrails.HasTrails(saberPrefab));
 
             return new CustomSaberData(metadata, new LegacySaberPrefab(
-                saberPrefab, shaderInfo.NeedsOpaqueTexture, trailShaderInfo.NeedsOpaqueTexture));
+                saberPrefab, LegacyTrails.FromSaber, shaderInfo.NeedsOpaqueTexture, trailShaderInfo.NeedsOpaqueTexture));
         }
         catch (Exception ex)
         {
