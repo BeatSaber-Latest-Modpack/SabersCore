@@ -31,6 +31,9 @@ public class DefaultTrailColorProvider : ITrailColorProvider
     public TrailColorInfo GetPropertiesWithBoostColors(ColorScheme colorScheme, bool boost) => 
         GetColorInfo(colorScheme);
 
+    public TrailColorInfo? GetSpecificColorInfo(Color color) =>
+        new(material, 0, ColorPropertyName, color, true);
+
     public TrailColorInfo GetDefault() =>
         defaultColorInfo;
 }

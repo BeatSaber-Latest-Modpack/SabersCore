@@ -1,3 +1,5 @@
+using UnityEngine;
+
 namespace SabersCore.Models;
 
 /// <summary>
@@ -16,6 +18,12 @@ public interface ITrailColorProvider
     /// </summary>
     TrailColorInfo GetPropertiesWithBoostColors(ColorScheme colorScheme, bool boost);
     
+    /// <summary>
+    /// Gives relevant information for coloring a trail material with a specific saber color.
+    /// Returns null if the trail doesn't use the saber colors, in which case its color should stay the same.
+    /// </summary>
+    TrailColorInfo? GetSpecificColorInfo(Color color);
+
     /// <summary>
     /// Gives relevant information for coloring a trail material to its default state.
     /// </summary>

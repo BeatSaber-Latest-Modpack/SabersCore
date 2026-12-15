@@ -44,6 +44,11 @@ public class TrailColorProvider : ITrailColorProvider
         colorScheme.GetBoostColorByType(colorSchemeType, boost),
         applyToVertexColor);
 
+    public TrailColorInfo? GetSpecificColorInfo(Color color) =>
+        colorSchemeType is ColorSchemeType.LeftSaber or ColorSchemeType.RightSaber
+            ? new(trailMaterial, materialIndex, propertyName, color, applyToVertexColor)
+            : null;
+
     public TrailColorInfo GetDefault() => 
         defaultColorInfo;
 }

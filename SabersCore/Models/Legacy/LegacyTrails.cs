@@ -66,6 +66,9 @@ internal class LegacyTrailColorProvider : ITrailColorProvider
 
     public TrailColorInfo GetPropertiesWithBoostColors(ColorScheme colorScheme, bool boost) => GetColorInfo(colorScheme);
 
+    public TrailColorInfo? GetSpecificColorInfo(Color color) =>
+        colorType is LegacyColorType.LeftSaber or LegacyColorType.RightSaber ? Info(color) : null;
+
     public TrailColorInfo GetDefault() => Info(customColor);
 
     private TrailColorInfo Info(Color color) => new(material, 0, propertyName, color * multiplier, true);
